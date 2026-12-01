@@ -1,5 +1,5 @@
 name: ReSec
-description: Run the ReSec Betterleaks secret scanner. The caller must grant contents: read and security-events: write.
+description: "Run the ReSec Betterleaks secret scanner. The caller must grant contents: read and security-events: write."
 inputs:
   validate-secrets:
     description: Send HTTP probes to verify whether detected secrets are active.
