@@ -1,0 +1,22 @@
+name: ReSec Orchestrator
+
+on:
+  workflow_call:
+    inputs:
+      validate-secrets:
+        description: "Send HTTP probes to verify if detected secrets are active"
+        required: false
+        type: boolean
+        default: false
+      betterleaks-version:
+        description: "Version of Betterleaks to use"
+        required: false
+        type: string
+        default: "1.10.1"
+
+jobs:
+  betterleaks:
+    uses: ./.github/workflows/betterleaks.yaml
+    with:
+      validate-secrets: ${{ inputs.validate-secrets }}
+      betterleaks-version: ${{ inputs.betterleaks-version }}
