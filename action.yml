@@ -1,0 +1,39 @@
+name: ReSec
+description: Run the ReSec Betterleaks secret scanner. The caller must grant contents: read and security-events: write.
+inputs:
+  validate-secrets:
+    description: Send HTTP probes to verify whether detected secrets are active.
+    required: false
+    default: "false"
+  betterleaks-version:
+    description: Version of Betterleaks to use.
+    required: false
+    default: "1.10.1"
+runs:
+  using: composite
+  steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Run Betterleaks
+      id: scan
+      continue-on-error: true
+      shell: bash
+      env:
+        VERSION: ${{ inputs.betterleaks-version }}
+        BETTERLEAKS_VALIDATE: ${{ inputs.validate-secrets }}
+      run: bash "$GITHUB_ACTION_PATH/betterleaks/run.sh"
+
+    - name: Upload SARIF to GitHub Security
+      if: always() && hashFiles('betterleaks-results.sarif') != ''
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: betterleaks-results.sarif
+        category: betterleaks
+
+    - name: Enforce scan result
+      if: steps.scan.outcome == 'failure'
+      shell: bash
+      run: exit 1
